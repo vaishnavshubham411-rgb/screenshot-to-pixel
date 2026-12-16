@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## SONORA frontend
+- Keep TanStack file routes for main navigation and shadcn dialogs for ancillary listening tools; this preserves shareable main views and uninterrupted playback.
+- Keep the frontend session state and simulated playback in src/components/sonora/store.ts; no real audio, storage persistence or backend is connected in this stage.
+- Reuse the hardware primitives in hardware.tsx and semantic material tokens in src/styles.css so the three views stay visually consistent.
+- Use CDN asset pointers for original album art and the listening-room image; never embed the reference screenshot as interface content.
