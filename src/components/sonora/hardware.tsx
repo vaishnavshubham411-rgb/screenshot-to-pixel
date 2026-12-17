@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react';
+import { useRef, useId, type CSSProperties } from 'react';
 import { useSonora, albums } from './store';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 
@@ -16,8 +16,8 @@ export function Transport() {
  return <div className="transport"><Screw className="tl"/><Screw className="tr"/><Screw className="bl"/><Screw className="br"/><button className="hardware-button" aria-label="Previous track" onClick={() => next(-1)}><SkipBack fill="currentColor"/></button><button className="hardware-button main-play" aria-label={playing ? 'Pause playback' : 'Play playback'} onClick={togglePlay}>{playing ? <Pause fill="currentColor"/> : <Play fill="currentColor"/>}</button><button className="hardware-button" aria-label="Next track" onClick={() => next(1)}><SkipForward fill="currentColor"/></button></div>;
 }
 export function Knob({index, label}: {index: number; label: string}) {
- const {gains, setGain} = useSonora(); const value = gains[index] ?? 0; const start = useRef({y: 0, value: 0});
- return <div className="knob-control"><label htmlFor={`knob-${index}`}>{label}</label><div className="knob-wrap"><div className="knob" style={{transform: `rotate(${value*9}deg)`}}><span/></div><input id={`knob-${index}`} aria-label={`${label} gain`} type="range" min="-12" max="12" step="0.5" value={value} onChange={e => setGain(index, Number(e.target.value))} onPointerDown={e => {start.current = {y: e.clientY, value}; e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e => {if(e.currentTarget.hasPointerCapture(e.pointerId)) setGain(index, start.current.value + (start.current.y-e.clientY)/5);}} onPointerUp={e => e.currentTarget.releasePointerCapture(e.pointerId)} /></div><output>{value>0?'+':''}{value.toFixed(1)} <span>dB</span></output></div>;
+ const {gains, setGain} = useSonora(); const value = gains[index] ?? 0; const id = useId(); const start = useRef({y: 0, value: 0});
+ return <div className="knob-control"><label htmlFor={id}>{label}</label><div className="knob-wrap"><div className="knob" style={{transform: `rotate(${value*9}deg)`}}><span/></div><input id={id} aria-label={`${label} gain`} style={{caretColor:'transparent'}} type="range" min="-12" max="12" step="0.5" value={value} onChange={e => setGain(index, Number(e.target.value))} onPointerDown={e => {start.current = {y: e.clientY, value}; e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e => {if(e.currentTarget.hasPointerCapture(e.pointerId)) setGain(index, start.current.value + (start.current.y-e.clientY)/5);}} onPointerUp={e => e.currentTarget.releasePointerCapture(e.pointerId)} /></div><output>{value>0?'+':''}{value.toFixed(1)} <span>dB</span></output></div>;
 }
 export function Equalizer({large = false}: {large?: boolean}) {
  const {gains, setGain} = useSonora(); const ref = useRef<SVGSVGElement>(null); const xs = [65,140,230,310]; const ys = gains.map(g => 65 - g*3.4);

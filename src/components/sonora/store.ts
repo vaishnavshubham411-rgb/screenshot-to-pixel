@@ -14,16 +14,16 @@ export const clampGain = (value: number) => Math.max(-12, Math.min(12, Math.roun
 export const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export const profileGains: Record<string, number[]> = { Studio: [0, 0, 0, 0], Vinyl: [4, 0, 2.5, 1.5], Concert: [5, -2, 4, 3] };
 type State = {
- selected: number; playing: boolean; progress: number; liked: number[]; queue: number[]; profile: string; gains: number[]; width: number; crossfeed: boolean; warmth: boolean; tool: string | null; notice: string; presets: {name: string; gains: number[]; width: number; crossfeed: boolean; warmth: boolean}[]; playlists: {name: string; songs: number[]}[]; imported: string[]; reduceMotion: boolean;
- select: (id: number) => void; togglePlay: () => void; next: (direction: number) => void; seek: (value: number) => void; tick: () => void; like: (id: number) => void; addQueue: (id: number) => void; setProfile: (name: string) => void; setGain: (index: number, value: number) => void; setWidth: (value: number) => void; toggle: (key: 'crossfeed' | 'warmth' | 'reduceMotion') => void; open: (tool: string | null) => void; notify: (notice: string) => void; savePreset: () => void; createPlaylist: (name: string) => void; addToPlaylist: (name: string, id: number) => void; importFiles: (names: string[]) => void;
+ selected: number; history: number[]; repeat: boolean; playing: boolean; progress: number; liked: number[]; queue: number[]; profile: string; gains: number[]; width: number; crossfeed: boolean; warmth: boolean; tool: string | null; notice: string; presets: {name: string; gains: number[]; width: number; crossfeed: boolean; warmth: boolean}[]; playlists: {name: string; songs: number[]}[]; imported: string[]; reduceMotion: boolean;
+ select: (id: number) => void; togglePlay: () => void; next: (direction: number) => void; seek: (value: number) => void; tick: () => void; like: (id: number) => void; addQueue: (id: number) => void; setProfile: (name: string) => void; setGain: (index: number, value: number) => void; setWidth: (value: number) => void; toggle: (key: 'crossfeed' | 'warmth' | 'reduceMotion' | 'repeat') => void; open: (tool: string | null) => void; notify: (notice: string) => void; savePreset: () => void; createPlaylist: (name: string) => void; addToPlaylist: (name: string, id: number) => void; importFiles: (names: string[]) => void;
 };
 export const useSonora = create<State>((set, get) => ({
- selected: 0, playing: false, progress: 118, liked: [], queue: [1, 2, 3], profile: 'Vinyl', gains: [4, 0, 2.5, 1.5], width: 128, crossfeed: true, warmth: true, tool: null, notice: '', presets: [], playlists: [{name: 'Sunday, slowly', songs: [0, 1, 3]}], imported: [], reduceMotion: false,
- select: (id) => set({ selected: id, progress: 0 }),
- togglePlay: () => set(s => ({playing: !s.playing})),
- next: (direction) => set(s => ({selected: (s.selected + direction + albums.length) % albums.length, progress: 0})),
+ selected: 0, history: [], repeat: false, playing: false, progress: 118, liked: [], queue: [1, 2, 3], profile: 'Vinyl', gains: [4, 0, 2.5, 1.5], width: 128, crossfeed: true, warmth: true, tool: null, notice: '', presets: [], playlists: [{name: 'Sunday, slowly', songs: [0, 1, 3]}], imported: [], reduceMotion: false,
+ select: (id) => set(s => ({ selected: id, progress: 0, history: [id,...s.history.filter(n=>n!==id)] })),
+ togglePlay: () => set(s => ({playing: !s.playing, history: [s.selected,...s.history.filter(n=>n!==s.selected)]})),
+ next: (direction) => set(s => {const queued = direction > 0 ? s.queue[0] : undefined; const id = queued ?? (s.selected + direction + albums.length) % albums.length; return {selected:id, progress:0, queue:queued===undefined?s.queue:s.queue.slice(1), history:[id,...s.history.filter(n=>n!==id)]};}),
  seek: (value) => set({progress: Math.max(0, Math.min(albums[get().selected]?.duration ?? 276, value))}),
- tick: () => { const s = get(); if (s.playing) { const end = albums[s.selected]?.duration ?? 276; if(s.progress >= end) s.next(1); else set({progress: s.progress + 1}); } },
+ tick: () => { const s = get(); if (s.playing) { const end = albums[s.selected]?.duration ?? 276; if(s.progress >= end) {if(s.repeat)set({progress:0});else s.next(1);} else set({progress: s.progress + 1}); } },
  like: (id) => set(s => ({liked: s.liked.includes(id) ? s.liked.filter(n => n !== id) : [...s.liked, id]})),
  addQueue: (id) => set(s => ({queue: [...s.queue, id], notice: 'Added to your queue'})),
  setProfile: (name) => set({profile: name, gains: [...(profileGains[name] ?? profileGains['Studio'] ?? [])]}),
