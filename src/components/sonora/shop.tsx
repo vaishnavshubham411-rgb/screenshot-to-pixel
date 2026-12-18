@@ -9,11 +9,11 @@ export function AlbumRow({album, song = false}: {album: RecordAlbum; song?: bool
 }
 export function Shop({mode = 'shop'}: {mode?: string}) {
  const {selected, select, liked, open, imported, playlists, history} = useSonora();
- const search = useSearch({from:'__root__'}); const navigate = useNavigate();
+ const search = useSearch({from:'__root__'}); const navigate = useNavigate({from:'/'});
  const tab = ['Records','Songs','Artists'].includes(search.tab ?? '') ? search.tab! : 'Records';
  const query = search.q ?? ''; const category = search.category ?? 'All records';
  const [searching, setSearching] = useState(!!query);
- const updateSearch = (key: 'q' | 'tab' | 'category', value: string) => { const next = {...search}; if(value) next[key] = value; else delete next[key]; void navigate({search:() => next, replace:key==='q'}); };
+ const updateSearch = (key: 'q' | 'tab' | 'category', value: string) => { const next = {...search}; if(value) next[key] = value; else delete next[key]; void navigate({to:mode==='collection'?'/collection':mode==='folders'?'/folders':'/', search:() => next, replace:key==='q'}); };
  const setTab = (value: string) => updateSearch('tab', value === 'Records' ? '' : value);
  const setQuery = (value: string) => updateSearch('q', value);
  const setCategory = (value: string) => updateSearch('category', value === 'All records' ? '' : value);
